@@ -122,7 +122,7 @@ function allowStockHome(ms) {
 function reapHdmi(reason) {
   log('reapHdmi(' + reason + ')');
   shRun("fg=$(" + LUNA + " -a webosbrew -n 1 luna://com.webos.applicationManager/getForegroundAppInfo '{}' 2>/dev/null | grep -o '\"appId\":\"[^\"]*\"'); " +
-        "[ \"$fg\" = '\"appId\":\"" + APP + "\"' ] && " + LUNA + " -a webosbrew -f -n 1 luna://com.webos.applicationManager/closeByAppId '{\"id\":\"com.webos.app.hdmi1\"}' >/dev/null 2>&1");
+        "case \"$fg\" in *hdmi*|*inputcommon*|'') exit 0;; esac; " + LUNA + " -a webosbrew -f -n 1 luna://com.webos.applicationManager/closeByAppId '{\"id\":\"com.webos.app.hdmi1\"}' >/dev/null 2>&1");
 }
 
 var fgYield = false;
@@ -181,6 +181,7 @@ function watchForeground() {
             releaseAirPlay();
           } else {
             yieldAirPlay(id);
+            if (id.indexOf('hdmi') < 0 && id.indexOf('inputcommon') < 0) setTimeout(function () { reapHdmi('fg'); }, 3000);
           }
         }
       } catch (e) {}
@@ -245,7 +246,7 @@ setInterval(function () {
       }
     }
   }
-}, 16);
+}, 50);
 
 setInterval(function () {
   try {
