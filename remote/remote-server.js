@@ -130,8 +130,6 @@ function fold(s) { s = s.toLowerCase(); var o = ''; for (var i = 0; i < s.length
 
 var ALIAS = [
   [/youtube|du tup|diu tup/, YOUTUBE],
-  [/spotify|spot/, 'spotify-beehive'],
-  [/apple music|nhac apple/, 'com.apple.applemusic'],
   [/trinh duyet|web browser|browser/, 'com.webos.app.browser'],
   [/web video|caster/, 'com.instantbits.cast.webvideo'],
   [/sonoma|aerial|man hinh chinh/, 'com.apple.aerial.tvos'],
