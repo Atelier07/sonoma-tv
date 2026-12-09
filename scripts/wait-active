@@ -1,0 +1,19 @@
+#!/bin/sh
+LOG=/tmp/wait-active.log
+TAG="${1:-?}"
+first=""
+while true; do
+  out=/tmp/.pwrstate.$$
+  luna-send -i luna://com.webos.service.tvpower/power/getPowerState '{}' >"$out" 2>/dev/null &
+  p=$!
+  sleep 2
+  kill "$p" 2>/dev/null
+  st=$(grep -o '"state": *"[^"]*"' "$out" | sed 's/.*"\([^"]*\)"$/\1/')
+  rm -f "$out"
+  [ -n "$first" ] || { first="$st"; echo "$(date) [$TAG] boot power state='$st' (uptime $(cut -d' ' -f1 /proc/uptime)s)" >>"$LOG"; }
+  if [ "$st" = "Active" ]; then
+    [ "$first" = "Active" ] || echo "$(date) [$TAG] now Active -> start (uptime $(cut -d' ' -f1 /proc/uptime)s)" >>"$LOG"
+    exit 0
+  fi
+  sleep 3
+done

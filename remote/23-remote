@@ -1,0 +1,18 @@
+#!/bin/sh
+if [ "$1" != "--now" ]; then
+  ( sh /var/lib/webosbrew/wait-active remote; sh "$0" --now ) </dev/null >/dev/null 2>&1 &
+  exit 0
+fi
+D=/var/lib/webosbrew/remote
+( n=0
+  while true; do
+    if [ $n -eq 6 ] || [ $n -ge 4320 ]; then sh $D/renew.sh >/dev/null 2>&1 & [ $n -ge 4320 ] && n=7; fi
+    n=$((n+1))
+    if ! ps -ef 2>/dev/null | grep -q "[r]emote-server.js"; then
+      echo "$(date) start remote-server" >> /tmp/remote-init.log
+      nice -n 5 node $D/remote-server.js >> /tmp/remote-server.out 2>&1 &
+      sleep 5
+    fi
+    sleep 10
+  done
+) </dev/null >/dev/null 2>&1 &

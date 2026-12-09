@@ -1,0 +1,56 @@
+#!/bin/sh
+
+if [ "$1" != "--now" ]; then
+  ( sh /var/lib/webosbrew/wait-active daemon; sh "$0" --now ) </dev/null >/dev/null 2>&1 &
+  exit 0
+fi
+SCRIPT=/var/lib/webosbrew/aerial-daemon.js
+PIDF=/tmp/aerial-homewatch.pid
+PIDF2=/tmp/airplay-bridge.pid
+LOG=/tmp/aerial-daemon.log
+NODE=/usr/bin/node
+
+[ -f "$SCRIPT" ] || exit 0
+
+for f in "$PIDF" "$PIDF2" /tmp/airplay-holder.pid /tmp/aerial-watchdog.pid; do
+  [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null
+done
+
+nohup "$NODE" "$SCRIPT" </dev/null >>"$LOG" 2>&1 &
+echo $! > "$PIDF"
+
+(
+  i=0
+  while [ ! -p /tmp/shairport-sync-metadata ] && [ "$i" -lt 180 ]; do
+    i=$((i+1))
+    sleep 1
+  done
+  [ -p /tmp/shairport-sync-metadata ] || exit 0
+  exec 3>/tmp/shairport-sync-metadata
+  exec sh -c 'echo $$ >/tmp/airplay-holder.pid; exec sleep 2147483647'
+) </dev/null >/dev/null 2>&1 &
+BEAT=/tmp/aerial-daemon.beat
+(
+  sleep 90
+  while true; do
+    sleep 20
+    now=$(date +%s)
+    b=$(cat "$BEAT" 2>/dev/null)
+    [ -n "$b" ] || b=0
+    if [ $((now - b)) -gt 45 ]; then
+      echo "$(date) watchdog: heartbeat stale ($((now - b))s) -> restarting aerial-daemon" >> /tmp/aerial-watchdog.log
+      old=$(cat "$PIDF" 2>/dev/null)
+      if [ -n "$old" ]; then
+        for p in /proc/[0-9]*; do
+          grep -q "^PPid:[[:space:]]*$old\$" "$p/status" 2>/dev/null && kill -9 "${p#/proc/}" 2>/dev/null
+        done
+        kill -9 "$old" 2>/dev/null
+      fi
+      nohup "$NODE" "$SCRIPT" </dev/null >>"$LOG" 2>&1 &
+      echo $! > "$PIDF"
+      sleep 90
+    fi
+  done
+) </dev/null >/dev/null 2>&1 &
+echo $! > /tmp/aerial-watchdog.pid
+exit 0

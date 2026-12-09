@@ -1,0 +1,18 @@
+127.0.0.1       localhost.localdomain           localhost
+::1             localhost ip6-localhost ip6-loopback
+
+# LG ad / telemetry / OTA blocking.
+0.0.0.0 lgsmartad.com
+0.0.0.0 smartad.lgappstv.com
+0.0.0.0 ad.lgappstv.com
+0.0.0.0 info.lgappstv.com
+0.0.0.0 ibis.lgappstv.com
+0.0.0.0 rdx2.lgtvsdp.com
+0.0.0.0 nudge.lgtvsdp.com
+0.0.0.0 snu.lge.com
+0.0.0.0 su.lge.com
+0.0.0.0 su-ssl.lge.com
+0.0.0.0 yupoo.com
+0.0.0.0 adservice.google.com
+0.0.0.0 googleads.g.doubleclick.net
+0.0.0.0 pagead2.googlesyndication.com

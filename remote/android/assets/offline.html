@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#171512;color:#eee7db;font:16px/1.4 -apple-system,system-ui,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center}
+#st{color:#9b9284;min-height:44px}
+#on{width:200px;height:200px;border-radius:50%;border:0;background:#d2a86a;color:#171512;font:600 22px/1.2 inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#on:active{background:#e0bb83}
+#on svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#on.busy{background:#3a342c;color:#d2a86a}
+#retry{background:none;border:0;color:#9b9284;font:inherit;text-decoration:underline;padding:10px}
+</style>
+</head>
+<body>
+<div id="st">TV đang tắt hoặc chưa kết nối</div>
+<button id="on"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>Bật TV</button>
+<button id="retry">Thử kết nối lại</button>
+<script>
+var st = document.getElementById('st'), on = document.getElementById('on'), retry = document.getElementById('retry'), tries = 0, timer = null;
+function check(max) {
+  clearTimeout(timer);
+  setTimeout(function () {
+    var up = false;
+    try { up = SonomaApp.tvUp(); } catch (e) {}
+    if (up) { st.textContent = 'Đã thấy TV, đang mở remote…'; SonomaApp.reload(); return; }
+    if (++tries < max) { timer = setTimeout(function () { check(max); }, 1500); return; }
+    on.classList.remove('busy'); on.style.display = ''; retry.style.display = '';
+    st.textContent = waking ? 'Chưa thấy TV lên. Bấm Bật TV lần nữa, hoặc bật bằng remote thật.' : 'TV đang tắt';
+  }, 30);
+}
+var waking = false;
+on.addEventListener('click', function () {
+  try { SonomaApp.vibrate(30); SonomaApp.wakeTv(); } catch (e) {}
+  waking = true; on.classList.add('busy'); st.textContent = 'Đang gọi TV dậy…';
+  tries = 0; timer = setTimeout(function () { check(20); }, 2000);
+});
+retry.addEventListener('click', function () { st.textContent = 'Đang thử…'; tries = 0; check(1); });
+on.style.display = 'none'; retry.style.display = 'none'; st.textContent = 'Đang kết nối TV…';
+check(1);
+</script>
+</body>
+</html>

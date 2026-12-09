@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171512">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sonoma Remote</title>
+<style>
+:root{--bg:#171512;--pad:#201d19;--key:#2a2621;--key2:#34302a;--ink:#eee7db;--dim:#9b9284;--acc:#d2a86a;--hot:#c4553d;--line:#2a2621}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.3 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));gap:12px;touch-action:manipulation}
+#top{display:flex;align-items:center;gap:8px}
+#top #status{flex:1}
+#pwr{flex:none;width:44px;height:44px;border-radius:50%;position:relative;overflow:hidden;color:#e07a63}
+#pwr svg{width:22px;height:22px;position:relative}
+#pwr .fill{position:absolute;left:0;bottom:0;right:0;height:0;background:rgba(196,85,61,.45)}
+#pwr.hold .fill{height:100%;transition:height 1s linear}
+#top .sp{flex:none;width:44px}
+#status{min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dim);font-size:14px;padding:0 6px}
+#status.live{color:var(--ink);font-size:17px}
+#status.did{color:var(--acc)}
+#dbg{font:11px ui-monospace,monospace;color:#6f675c;text-align:center;min-height:14px;margin-top:-8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pad{flex:1;min-height:220px;background:var(--pad);border:0;border-radius:22px;position:relative;touch-action:none;overflow:hidden}
+#pad .hint{position:absolute;inset:auto 0 12px 0;text-align:center;color:#5d564c;font-size:12px;pointer-events:none}
+#pad .dot{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(210,168,106,.18);pointer-events:none;opacity:0;transition:opacity .25s}
+#modes{position:absolute;top:10px;right:10px;display:flex;background:var(--key);border-radius:12px;padding:2px;z-index:2}
+#modes button{height:auto;font-size:12px;padding:5px 10px;border-radius:10px;background:transparent;color:var(--dim)}
+#modes button.on{background:var(--acc);color:var(--bg)}
+#dpad{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);border-radius:50%;background:var(--key)}
+#dpad .dk{position:absolute;background:transparent;border-radius:28px;color:var(--ink);height:auto}
+#dpad .dk svg{width:34px;height:34px;stroke-width:2.2}
+#dpad .dk.press{background:rgba(210,168,106,.22)}
+#dpad .up{left:30%;width:40%;top:3%;height:27%}
+#dpad .down{left:30%;width:40%;bottom:3%;height:27%}
+#dpad .left{top:30%;height:40%;left:3%;width:27%}
+#dpad .right{top:30%;height:40%;right:3%;width:27%}
+#dpad .ok{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:var(--key2);color:var(--acc);font-size:22px;font-weight:600;letter-spacing:.04em}
+#dpad .ok.press{background:#463f36}
+#pad.dpad .hint,#pad.dpad .dot{display:none}
+#pad:not(.dpad) #dpad{display:none}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+button{font:inherit;color:var(--ink);background:var(--key);border:0;border-radius:16px;height:54px;display:flex;align-items:center;justify-content:center}
+button:active,button.press{background:var(--key2)}
+button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#mic{touch-action:none;flex:1.6;height:64px;background:var(--acc);color:var(--bg);font-weight:600;gap:8px}
+#mic.rec{background:var(--hot);color:#fff}
+#mic svg{stroke:currentColor}
+.small button{height:46px;font-size:14px;color:var(--dim)}
+#ctl{display:flex;gap:10px}
+#ctl .left{flex:1;display:flex;flex-direction:column;gap:10px}
+#vol{flex:0 0 31%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--key)}
+#vol button{flex:1;height:auto;border:0;border-radius:0;gap:6px;font-size:15px;font-weight:600}
+#vol button+button{border-top:1px solid #1d1a16}
+#vol svg{width:30px;height:30px}
+#dbg{display:none}
+#extra{display:flex;justify-content:center}
+#extra button{height:44px;padding:0 18px;background:var(--acc);color:var(--bg)}
+#type input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--pad);border:0;border-radius:14px;padding:0 14px;height:46px;-webkit-user-select:text;user-select:text}
+#type button{height:46px;padding:0 14px;flex:0 0 auto;font-size:14px}
+#apps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#apps::-webkit-scrollbar{display:none}
+#apps button{flex:0 0 auto;height:40px;padding:0 14px;font-size:13px;color:var(--dim);border-radius:20px}
+</style>
+</head>
+<body>
+<div id="top"><button id="pwr" aria-label="Tắt TV (giữ 1 giây)"><span class="fill"></span><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button><div id="status">Vuốt để di chuyển · chạm để chọn</div><span class="sp"></span></div>
+<div id="dbg"></div>
+
+<div id="pad"><div id="modes"><button data-m="dpad">Nút</button><button data-m="swipe">Vuốt</button><button data-m="mouse">Chuột</button></div><div class="dot" id="dot"></div><div class="hint" id="hint"></div><div id="dpad"><button class="dk up" data-dk="UP" aria-label="Lên"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="dk down" data-dk="DOWN" aria-label="Xuống"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="dk left" data-dk="LEFT" aria-label="Trái"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="dk right" data-dk="RIGHT" aria-label="Phải"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="dk ok" data-dk="ENTER">OK</button></div></div>
+
+<div id="ctl">
+  <div class="left">
+    <div class="row">
+      <button data-key="BACK" aria-label="Quay lại"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+      <button data-key="HOME" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg></button>
+    </div>
+    <div class="row">
+      <button data-key="MUTE" aria-label="Tắt tiếng"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 4 6M21 9l-4 6"/></svg></button>
+      <button data-key="PLAY" id="pp" aria-label="Phát / dừng"><svg viewBox="0 0 24 24"><path d="M6 5v14l7-7zM16 5v14M20 5v14"/></svg></button>
+    </div>
+    <div class="row">
+      <button id="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Giữ để nói</span></button>
+    </div>
+  </div>
+  <div id="vol">
+    <button data-key="VOLUMEUP" data-repeat aria-label="Tăng âm lượng"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>To</button>
+    <button data-key="VOLUMEDOWN" data-repeat aria-label="Giảm âm lượng"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Nhỏ</button>
+  </div>
+</div>
+
+<div id="extra"></div>
+
+<script>
+'use strict';
+function rlog(m) { try { navigator.sendBeacon ? navigator.sendBeacon('/log', new Blob([JSON.stringify({ m: m })], { type: 'application/json' })) : fetch('/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ m: m }) }); } catch (e) {} }
+window.addEventListener('error', function (e) { rlog('err ' + e.message + ' @' + (e.filename || '') + ':' + e.lineno); });
+rlog('open ' + (matchMedia('(display-mode: standalone)').matches ? 'app' : 'tab') + ' sc=' + window.isSecureContext + ' sr=' + !!(window.SpeechRecognition || window.webkitSpeechRecognition) + ' | ' + navigator.userAgent);
+var $ = function (s) { return document.querySelector(s); };
+var statusEl = $('#status');
+function say(t, cls) { statusEl.textContent = t; statusEl.className = cls || ''; }
+var APP = window.SonomaApp || null;
+function buzz(ms) { try { if (APP) { APP.vibrate(ms || 8); return; } } catch (e) {} if (navigator.vibrate) navigator.vibrate(ms || 8); }
+function post(url, data) {
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}), keepalive: true })
+    .then(function (r) { return r.json(); }).catch(function () { say('Mất kết nối tới TV'); return {}; });
+}
+function key(name) { buzz(); post('/key', { name: name }); }
+
+document.querySelectorAll('[data-key]').forEach(function (b) {
+  var t = null, iv = null;
+  function down(e) {
+    e.preventDefault(); b.classList.add('press');
+    var name = b.dataset.key;
+    if (b.id === 'pp') { name = b.dataset.state === 'pause' ? 'PLAY' : 'PAUSE'; b.dataset.state = name === 'PAUSE' ? 'pause' : 'play'; }
+    key(name);
+    if (b.hasAttribute('data-repeat')) { t = setTimeout(function () { iv = setInterval(function () { key(name); }, 160); }, 400); }
+  }
+  function up() { b.classList.remove('press'); clearTimeout(t); clearInterval(iv); }
+  b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+});
+
+var pad = $('#pad'), dot = $('#dot'), hint = $('#hint'), modesEl = $('#modes'), dpad = $('#dpad');
+var mode = 'dpad', mouse = false;
+try { mode = localStorage.getItem('padmode') || 'dpad'; } catch (e) {}
+function setMode(m) {
+  mode = m; mouse = m === 'mouse';
+  try { localStorage.setItem('padmode', m); } catch (e) {}
+  pad.classList.toggle('dpad', m === 'dpad');
+  modesEl.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+  if (!statusEl.className) say(m === 'dpad' ? 'Bấm mũi tên để chọn · OK để mở' : (m === 'mouse' ? 'Rê ngón tay để di chuột' : 'Vuốt để di chuyển · chạm để chọn'));
+  hint.textContent = m === 'mouse' ? 'rê = chuột · chạm = bấm · 2 ngón = cuộn' : 'vuốt = mũi tên · chạm = OK';
+  sizeDpad();
+}
+function sizeDpad() { var r = pad.getBoundingClientRect(); var d = Math.min(r.width * 0.86, (r.height - 40) * 0.92); dpad.style.width = dpad.style.height = Math.max(160, d) + 'px'; }
+window.addEventListener('resize', sizeDpad);
+modesEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+modesEl.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); buzz(); setMode(b.dataset.m); }); });
+dpad.querySelectorAll('.dk').forEach(function (b) {
+  var t = null, iv = null;
+  function down(e) {
+    e.preventDefault(); e.stopPropagation(); b.classList.add('press');
+    try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    var name = b.dataset.dk; key(name);
+    if (name !== 'ENTER') t = setTimeout(function () { iv = setInterval(function () { key(name); }, 150); }, 420);
+  }
+  function up(e) { if (e) e.stopPropagation(); b.classList.remove('press'); clearTimeout(t); clearInterval(iv); }
+  b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+});
+setMode(mode);
+
+var STEP = 46;
+var touches = {}, start = null, moved = false, ax = 0, ay = 0, lastX = 0, lastY = 0, acc = { dx: 0, dy: 0, sx: 0, sy: 0 }, flushT = null;
+function flush() {
+  flushT = null;
+  if (acc.dx || acc.dy) { post('/move', { dx: Math.round(acc.dx), dy: Math.round(acc.dy) }); acc.dx = acc.dy = 0; }
+  if (acc.sx || acc.sy) { post('/scroll', { dx: Math.round(acc.sx), dy: Math.round(acc.sy) }); acc.sx = acc.sy = 0; }
+}
+function queue() { if (!flushT) flushT = setTimeout(flush, 30); }
+pad.addEventListener('pointerdown', function (e) {
+  if (mode === 'dpad' || modesEl.contains(e.target)) return;
+  pad.setPointerCapture(e.pointerId);
+  touches[e.pointerId] = 1;
+  if (Object.keys(touches).length > 1) return;
+  var r = pad.getBoundingClientRect();
+  dot.style.left = (e.clientX - r.left) + 'px'; dot.style.top = (e.clientY - r.top) + 'px'; dot.style.opacity = 1;
+  start = { x: e.clientX, y: e.clientY, t: Date.now() }; lastX = e.clientX; lastY = e.clientY; ax = ay = 0; moved = false;
+});
+pad.addEventListener('pointermove', function (e) {
+  if (!start || !touches[e.pointerId]) return;
+  var dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+  var r = pad.getBoundingClientRect();
+  dot.style.left = (e.clientX - r.left) + 'px'; dot.style.top = (e.clientY - r.top) + 'px';
+  if (Math.abs(e.clientX - start.x) > 8 || Math.abs(e.clientY - start.y) > 8) moved = true;
+  if (mouse) {
+    if (Object.keys(touches).length > 1) { acc.sy += -dy; } else { acc.dx += dx * 1.8; acc.dy += dy * 1.8; }
+    queue(); return;
+  }
+  ax += dx; ay += dy;
+  while (Math.abs(ax) >= STEP && Math.abs(ax) >= Math.abs(ay)) { key(ax > 0 ? 'RIGHT' : 'LEFT'); ax -= (ax > 0 ? STEP : -STEP); ay = 0; }
+  while (Math.abs(ay) >= STEP && Math.abs(ay) > Math.abs(ax)) { key(ay > 0 ? 'DOWN' : 'UP'); ay -= (ay > 0 ? STEP : -STEP); ax = 0; }
+});
+function end(e) {
+  delete touches[e.pointerId];
+  if (!start || Object.keys(touches).length) return;
+  dot.style.opacity = 0;
+  if (!moved && Date.now() - start.t < 400) { buzz(12); if (mouse) post('/click'); else key('ENTER'); }
+  start = null;
+}
+pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+
+(function () {
+  var b = $('#pwr'), t = null;
+  function down(e) { e.preventDefault(); b.classList.add('hold'); say('Giữ thêm chút để tắt TV…', 'live'); t = setTimeout(function () { t = null; b.classList.remove('hold'); buzz(40); post('/power'); say('Đã tắt TV', 'did'); }, 1000); }
+  function up() { if (t) { clearTimeout(t); t = null; b.classList.remove('hold'); say('Giữ nút nguồn 1 giây để tắt TV'); } }
+  b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+})();
+
+var dbgEl = document.getElementById('dbg'), dbgT0 = 0;
+function dbg(m) { var t = dbgT0 ? ((Date.now() - dbgT0) + 'ms ') : ''; dbgEl.textContent = (dbgEl.textContent + ' · ' + t + m).slice(-160); }
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var mic = $('#mic'), rec = null, heard = '', finalText = '', sent = false;
+function sendVoice(t) {
+  if (sent || !t) return; sent = true;
+  say('“' + t + '”', 'live');
+  dbg('send'); post('/voice', { text: t }).then(function (r) { if (r && r.did) say('“' + t + '” → ' + r.did, 'did'); });
+}
+function micDown(e) {
+  e.preventDefault();
+  dbgEl.textContent = ''; dbgT0 = Date.now(); dbg('down sc=' + window.isSecureContext + ' sr=' + !!SR);
+  if (APP) {
+    try { mic.setPointerCapture(e.pointerId); } catch (x) {}
+    heard = finalText = ''; sent = false; holding = true; done = ''; restarts = 0; mic.classList.add('rec'); buzz(15); say('Đang nghe…', 'live');
+    post('/hear', { t: '' }); APP.startVoice(); return;
+  }
+  if (!window.isSecureContext && location.protocol === 'http:') { dbg('-> https'); location.href = 'https://your-name.duckdns.org/'; return; }
+  if (!SR || !window.isSecureContext) return;
+  try { mic.setPointerCapture(e.pointerId); } catch (x) {}
+  heard = finalText = ''; sent = false; holding = true; done = ''; restarts = 0; mic.classList.add('rec'); buzz(15); say('Đang nghe…', 'live');
+  post('/hear', { t: '' });
+  listen();
+}
+var holding = false, done = '', restarts = 0;
+var hearT = 0, hearPending = null;
+function hear(t) {
+  var now = Date.now(); hearPending = t;
+  if (now - hearT < 250) { setTimeout(function () { if (hearPending !== null && Date.now() - hearT >= 250) { hearT = Date.now(); post('/hear', { t: hearPending }); hearPending = null; } }, 260); return; }
+  hearT = now; post('/hear', { t: t }); hearPending = null;
+}
+function listen() {
+  try {
+    rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.onstart = function () { dbg('start'); };
+    rec.onspeechstart = function () { dbg('speech'); };
+    rec.onresult = function (ev) {
+      var interim = '', fin = '';
+      for (var i = 0; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else interim += r[0].transcript; }
+      finalText = fin; heard = (done + ' ' + fin + ' ' + interim).replace(/\s+/g, ' ').trim();
+      if (heard) { say(heard, 'live'); hear(heard); }
+    };
+    rec.onerror = function (ev) { dbg('err:' + ev.error); if (ev.error === 'not-allowed') { holding = false; say('Chưa cho phép mic: bấm ổ khoá cạnh địa chỉ → Quyền → Micrô'); } else if (ev.error !== 'no-speech' && ev.error !== 'aborted') say('Lỗi mic: ' + ev.error); };
+    rec.onend = function () {
+      dbg('end');
+      done = heard;
+      if (holding && ++restarts < 30) { listen(); return; }
+      mic.classList.remove('rec');
+      hearPending = null;
+      if (heard) sendVoice(heard); else { say('Không nghe thấy gì'); post('/hear', { end: 1 }); }
+    };
+    rec.start();
+  } catch (x) { say('Lỗi: ' + x.message); }
+}
+function micUp(e) { if (!holding) return; dbg('up:' + (e && e.type)); holding = false; if (APP) { APP.stopVoice(); return; } if (rec) { try { rec.stop(); } catch (x) {} } }
+window.__appVoice = function (type, text) {
+  if (type === 'partial' || type === 'final') {
+    heard = (done + ' ' + text).replace(/\s+/g, ' ').trim();
+    if (heard) { say(heard, 'live'); hear(heard); }
+    if (type === 'final') done = heard;
+  } else if (type === 'end') {
+    if (holding && ++restarts < 30) { APP.startVoice(); return; }
+    mic.classList.remove('rec'); hearPending = null;
+    if (heard) sendVoice(heard); else { say('Không nghe thấy gì'); post('/hear', { end: 1 }); }
+  } else if (type === 'error') {
+    if (/micrô|Google/.test(text)) { holding = false; say(text); }
+    rlog('app voice error ' + text);
+  } else if (type === 'info') { holding = false; mic.classList.remove('rec'); say(text); }
+};
+if (!APP && !window.isSecureContext && location.protocol === 'http:') {
+  mic.querySelector('span').textContent = 'Bật mic';
+} else if (!SR && !APP) { mic.style.display = 'none'; }
+mic.addEventListener('pointerdown', micDown);
+mic.addEventListener('pointerup', micUp); mic.addEventListener('pointercancel', micUp);
+mic.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+if ('serviceWorker' in navigator && window.isSecureContext) { navigator.serviceWorker.register('/sw.js').catch(function () {}); }
+var installEvt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  if (APP) return;
+  e.preventDefault(); installEvt = e;
+  var b = document.createElement('button'); b.textContent = 'Cài app';
+  b.addEventListener('click', function () { installEvt.prompt(); installEvt.userChoice.then(function () { b.remove(); }); });
+  $('#extra').appendChild(b);
+});
+fetch('/apps').then(function (r) { return r.json(); }).then(function (j) { drawApps(j.apps); }).catch(function () {});
+</script>
+</body>
+</html>
