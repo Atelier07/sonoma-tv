@@ -46,26 +46,6 @@ apps = [
         ),
     },
     {
-        "id": "spotify-beehive",
-        "title": "Spotify",
-        "grad": "linear-gradient(140deg, #1ED760 0%, #1DB954 58%, #0F8A3D 100%)",
-        "svg": _svg(
-            '<path d="M4.4 8.6C9 6.6 15.4 7 19.6 9.5" stroke="#fff" stroke-width="1.7"/>',
-            '<path d="M5.4 12.2C9.4 10.8 14.8 11.2 18.5 13.3" stroke="#fff" stroke-width="1.7"/>',
-            '<path d="M6.4 15.6C9.9 14.6 14.2 15 17.4 16.6" stroke="#fff" stroke-width="1.7"/>',
-        ),
-    },
-    {
-        "id": "com.apple.applemusic",
-        "title": "Apple Music",
-        "grad": "linear-gradient(140deg, #FB5C74 0%, #FA233B 58%, #C2152A 100%)",
-        "svg": _svg(
-            '<path d="M9 17.5V6.2l9-2v11.1" stroke="#fff" stroke-width="1.7"/>',
-            '<circle cx="7" cy="17.6" r="2.1" fill="#fff"/>',
-            '<circle cx="16" cy="15.6" r="2.1" fill="#fff"/>',
-        ),
-    },
-    {
         "id": "com.webos.app.browser",
         "title": "Trình duyệt web",
         "grad": "linear-gradient(140deg, #60A5FA 0%, #2563EB 58%, #1D4ED8 100%)",
