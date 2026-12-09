@@ -1,0 +1,12 @@
+{
+  "id": "com.sonoma.remoteqr",
+  "version": "1.0.0",
+  "vendor": "Sonoma TV",
+  "type": "web",
+  "main": "index.html",
+  "title": "Tải Remote",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

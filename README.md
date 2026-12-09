@@ -35,9 +35,21 @@ Custom launcher and system tweaks for rooted LG webOS 4.5 TVs. Tested on LG 49SM
 - Disables the stock LG AirPlay/HomeKit so only one receiver shows up
 - Network buffers for 4K streaming, lower swappiness to spare the eMMC
 
-**Phone remote** — `remote/`
+**Phone remote** — `remote/`, `apps/remote-qr`
 - Web app and Android app; keys go through webOS network input, so they work in every app
-- Wake-on-LAN, text input, app shortcuts
+- Install from the TV: open "Tải Remote" in the dock, scan the QR, the APK downloads over the local network
+- Hold to talk: the phone turns speech into text, the TV runs the command (open app, YouTube search, volume, typing)
+- Wake-on-LAN
+
+| Dock → "Tải Remote" | QR on the TV |
+| :---: | :---: |
+| ![](docs/screenshots/demo/dock-remote.jpg) | ![](docs/screenshots/demo/remote-qr.jpg) |
+
+![](docs/screenshots/demo/phone-remote.jpg)
+
+| Listening | Done |
+| :---: | :---: |
+| ![](docs/screenshots/demo/voice-nghe.jpg) | ![](docs/screenshots/demo/voice-ketqua.jpg) |
 
 **YouTube** — `apps/youtube-adfree-tv`: ad-free build from webosbrew
 

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Tải Remote</title>
+<style>
+  html,body{margin:0;width:1920px;height:1080px;background:#0e0f11;color:#e8e6e1;font-family:"LG Smart UI","Helvetica Neue",Arial,sans-serif;overflow:hidden}
+  .wrap{display:flex;align-items:center;justify-content:center;gap:120px;height:100%}
+  .qr{width:560px;height:560px;background:#fff;border-radius:28px;padding:28px;box-sizing:border-box}
+  .qr img{width:100%;height:100%;display:block}
+  h1{font-size:76px;font-weight:600;margin:0 0 36px;letter-spacing:-1px}
+  p{font-size:38px;line-height:1.5;margin:0 0 18px;color:#b9b6ae;max-width:760px}
+  .url{margin-top:44px;font-size:34px;color:#e8e6e1;font-family:Menlo,monospace}
+  .back{position:absolute;bottom:56px;left:0;right:0;text-align:center;font-size:28px;color:#6d6a64}
+</style></head>
+<body>
+  <div class="wrap">
+    <div class="qr"><img src="qr.svg" alt="Mã QR tải Remote TV"></div>
+    <div>
+      <h1>Remote TV cho điện thoại</h1>
+      <p>1. Mở camera điện thoại Android, quét mã bên trái.</p>
+      <p>2. Tải file RemoteTV.apk về và bấm Cài đặt. Nếu máy hỏi, cho phép cài từ nguồn này.</p>
+      <p>3. Đã có bản cũ thì cứ cài đè lên.</p>
+      <div class="url">http://192.168.1.50/RemoteTV.apk</div>
+    </div>
+  </div>
+  <div class="back">Bấm Back để thoát</div>
+<script>
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === 461 || e.keyCode === 8 || e.keyCode === 27) window.close();
+  });
+</script>
+</body></html>
